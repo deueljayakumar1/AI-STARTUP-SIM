@@ -1,0 +1,190 @@
+import { useState } from "react";
+import {
+  Rocket,
+  User,
+  BarChart3,
+  Monitor,
+  Megaphone,
+  FileText,
+} from "lucide-react";
+
+const agents = [
+  { name: "Founder Agent", icon: User },
+  { name: "Market Research Agent", icon: BarChart3 },
+  { name: "CTO Agent", icon: Monitor },
+  { name: "Marketing Agent", icon: Megaphone },
+  { name: "Summary Agent", icon: FileText },
+];
+
+export default function App() {
+  const [idea, setIdea] = useState("");
+  const [statuses, setStatuses] = useState(
+    Array(agents.length).fill("Pending")
+  );
+  const [blueprint, setBlueprint] = useState(null);
+
+  const generateBlueprint = async () => {
+    const newStatuses = Array(agents.length).fill("Pending");
+    setStatuses([...newStatuses]);
+
+    agents.forEach((_, index) => {
+      setTimeout(() => {
+        newStatuses[index] = "Running";
+        setStatuses([...newStatuses]);
+
+        setTimeout(() => {
+          newStatuses[index] = "Complete";
+          setStatuses([...newStatuses]);
+        }, 1000);
+      }, index * 1200);
+    });
+
+    try {
+      const response = await fetch("http://localhost:8000/generate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ idea }),
+      });
+
+      const data = await response.json();
+      setBlueprint(data);
+    } catch (err) {
+      console.log(err);
+
+      // Demo data if backend isn't ready
+      setBlueprint({
+        problem: "People struggle to validate startup ideas quickly.",
+        vision:
+          "An AI founding team that generates startup blueprints.",
+        competitors: "ChatGPT, Perplexity, Notion AI",
+        techStack: "React + FastAPI + OpenSwarm",
+        marketing:
+          "LinkedIn, Product Hunt, Startup Communities",
+        summary:
+          "StartupSim AI transforms a simple idea into a complete business blueprint using specialized AI agents.",
+      });
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-900 text-white p-8">
+      <div className="max-w-6xl mx-auto">
+
+        {/* Header */}
+        <div className="text-center mb-12">
+          <Rocket className="mx-auto text-blue-400" size={60} />
+
+          <h1 className="text-5xl font-bold mt-4">
+            StartupSim AI
+          </h1>
+
+          <p className="text-slate-400 mt-4 text-lg">
+            Turn one startup idea into a complete business blueprint with an AI founding team.
+          </p>
+        </div>
+
+        {/* Input */}
+        <textarea
+          value={idea}
+          onChange={(e) => setIdea(e.target.value)}
+          placeholder="Example: Build an AI-powered fitness app..."
+          className="w-full h-40 rounded-xl bg-slate-800 border border-slate-700 p-5 text-lg"
+        />
+
+        {/* Button */}
+        <div className="text-center mt-8">
+          <button
+            onClick={generateBlueprint}
+            className="bg-blue-600 hover:bg-blue-700 px-8 py-4 rounded-xl text-lg font-semibold transition"
+          >
+            Generate Blueprint
+          </button>
+        </div>
+
+        {/* Agents */}
+        <h2 className="text-3xl font-bold mt-16 mb-8">
+          🤖 AI Founding Team
+        </h2>
+
+        <div className="grid md:grid-cols-2 gap-6">
+          {agents.map((agent, index) => {
+            const Icon = agent.icon;
+
+            const color =
+              statuses[index] === "Complete"
+                ? "text-green-400"
+                : statuses[index] === "Running"
+                ? "text-yellow-400"
+                : "text-gray-400";
+
+            return (
+              <div
+                key={agent.name}
+                className="bg-slate-800 rounded-xl p-6 flex justify-between items-center"
+              >
+                <div className="flex items-center gap-4">
+                  <Icon size={30} className="text-blue-400" />
+                  <span className="text-xl">{agent.name}</span>
+                </div>
+
+                <span className={color}>
+                  {statuses[index]}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Blueprint */}
+        <div className="mt-16 bg-slate-800 rounded-xl p-8">
+          <h2 className="text-3xl font-bold mb-6">
+            📄 Startup Blueprint
+          </h2>
+
+          {blueprint ? (
+            <div className="space-y-6">
+
+              <div>
+                <h3 className="font-bold text-blue-400">Problem</h3>
+                <p>{blueprint.problem}</p>
+              </div>
+
+              <div>
+                <h3 className="font-bold text-blue-400">Vision</h3>
+                <p>{blueprint.vision}</p>
+              </div>
+
+              <div>
+                <h3 className="font-bold text-blue-400">Competitors</h3>
+                <p>{blueprint.competitors}</p>
+              </div>
+
+              <div>
+                <h3 className="font-bold text-blue-400">Tech Stack</h3>
+                <p>{blueprint.techStack}</p>
+              </div>
+
+              <div>
+                <h3 className="font-bold text-blue-400">Marketing Strategy</h3>
+                <p>{blueprint.marketing}</p>
+              </div>
+
+              <div>
+                <h3 className="font-bold text-blue-400">Executive Summary</h3>
+                <p>{blueprint.summary}</p>
+              </div>
+
+            </div>
+          ) : (
+            <div className="text-slate-400">
+              Your startup blueprint will appear here after generation.
+            </div>
+          )}
+        </div>
+
+      </div>
+    </div>
+  );
+}
